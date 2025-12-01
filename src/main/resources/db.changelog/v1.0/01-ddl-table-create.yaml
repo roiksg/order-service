@@ -1,0 +1,207 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-order-status-enum
+      author: Sergei Roik
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            sql: CREATE TYPE ORDER_STATUS AS ENUM ('CREATED', 'PAID', 'CANCELLED');
+      rollback:
+        - sql:
+            sql: DROP TYPE IF EXISTS ORDER_STATUS;
+
+  - changeSet:
+      id: table_items
+      author: Sergei Roik
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: items
+      changes:
+        - createTable:
+            tableName: items
+            remarks: "Справочник товаров"
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  remarks: "PK товара"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(150)
+                  remarks: "Название товара"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: numeric(10,2)
+                  remarks: "Цена за единицу"
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: items
+            indexName: idx_items_name
+            columns:
+              - column:
+                  name: name
+      rollback:
+        - dropTable:
+            tableName: items
+
+  - changeSet:
+      id: table_orders
+      author: Sergei Roik
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: orders
+      changes:
+        - createTable:
+            tableName: orders
+            remarks: "Заказы пользователей"
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  remarks: "PK заказа"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  remarks: "ID пользователя из таблицы users"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: ORDER_STATUS
+                  defaultValue: 'CREATED'
+                  remarks: "Статус заказа"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_price
+                  type: numeric(10,2)
+                  remarks: "Общая сумма (заполняется в коде)"
+              - column:
+                  name: deleted
+                  type: boolean
+                  defaultValueBoolean: false
+                  remarks: "Мягкое удаление"
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: orders
+            baseColumnNames: user_id
+            constraintName: fk_orders_user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: RESTRICT
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_user_id
+            columns:
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_deleted
+            columns:
+              - column:
+                  name: deleted
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: orders
+            constraintName: fk_orders_user_id
+        - dropTable:
+            tableName: orders
+
+  - changeSet:
+      id: table_order_items
+      author: Sergei Roik
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: order_items
+      changes:
+        - createTable:
+            tableName: order_items
+            remarks: "Позиции в заказе"
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: order_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: int
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+                    checkConstraint: "quantity > 0"
+
+        - addForeignKeyConstraint:
+            baseTableName: order_items
+            baseColumnNames: order_id
+            constraintName: fk_order_items_order
+            referencedTableName: orders
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: order_items
+            baseColumnNames: item_id
+            constraintName: fk_order_items_item
+            referencedTableName: items
+            referencedColumnNames: id
+            onDelete: RESTRICT
+        - addUniqueConstraint:
+            tableName: order_items
+            columnNames: order_id,item_id
+            constraintName: uq_order_items_order_item
+        - createIndex:
+            tableName: order_items
+            indexName: idx_order_items_order_id
+            columns:
+              - column:
+                  name: order_id
+      rollback:
+        - dropUniqueConstraint:
+            tableName: order_items
+            constraintName: uq_order_items_order_item
+        - dropForeignKeyConstraint:
+            baseTableName: order_items
+            constraintName: fk_order_items_item
+        - dropForeignKeyConstraint:
+            baseTableName: order_items
+            constraintName: fk_order_items_order
+        - dropTable:
+            tableName: order_items
