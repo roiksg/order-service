@@ -93,6 +93,12 @@ databaseChangeLog:
                   type: numeric(10,2)
                   remarks: "Общая сумма (заполняется в коде)"
               - column:
+                  name: create_date
+                  type: date
+                  defaultValueComputed: "CURRENT_DATE"
+                  constraints:
+                    nullable: false
+              - column:
                   name: deleted
                   type: boolean
                   defaultValueBoolean: false
@@ -124,6 +130,12 @@ databaseChangeLog:
             columns:
               - column:
                   name: deleted
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_create_date
+            columns:
+              - column:
+                  name: create_date
       rollback:
         - dropForeignKeyConstraint:
             baseTableName: orders
