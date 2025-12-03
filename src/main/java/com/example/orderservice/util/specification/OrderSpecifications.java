@@ -1,7 +1,6 @@
 package com.example.orderservice.util.specification;
 
 import com.example.orderservice.entity.Order;
-import com.example.orderservice.entity.enums.OrderStatus;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -13,7 +12,6 @@ public class OrderSpecifications {
 
     public static Specification<Order> withFilters(
         UUID userId,
-        List<OrderStatus> statuses,
         LocalDate createDateFrom,
         LocalDate createDateTo) {
 
@@ -24,10 +22,6 @@ public class OrderSpecifications {
 
             if (userId != null) {
                 predicates.add(cb.equal(root.get("userId"), userId));
-            }
-
-            if (statuses != null && !statuses.isEmpty()) {
-                predicates.add(root.get("status").in(statuses));
             }
 
             if (createDateFrom != null) {
@@ -41,17 +35,15 @@ public class OrderSpecifications {
         };
     }
 
-    public static Specification<Order> adminFilters(List<OrderStatus> statuses,
-        LocalDate from,
+    public static Specification<Order> adminFilters(LocalDate from,
         LocalDate to) {
-        return withFilters(null, statuses, from, to);
+        return withFilters(null, from, to);
     }
 
     public static Specification<Order> userOrders(UUID userId,
-        List<OrderStatus> statuses,
         LocalDate from,
         LocalDate to) {
-        return withFilters(userId, statuses, from, to);
+        return withFilters(userId, from, to);
     }
 
 }

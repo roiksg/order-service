@@ -8,13 +8,12 @@ import com.example.orderservice.dto.OrderStatusDto;
 import com.example.orderservice.entity.Item;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
-import com.example.orderservice.entity.enums.OrderStatus;
 import com.example.orderservice.exeption.NotFoundException;
 import com.example.orderservice.mapper.OrderMapper;
 import com.example.orderservice.repositiry.ItemRepository;
 import com.example.orderservice.repositiry.OrderItemRepository;
 import com.example.orderservice.repositiry.OrderRepository;
-import com.example.orderservice.service.OrederService;
+import com.example.orderservice.service.OrderService;
 import com.example.orderservice.util.Util;
 import com.example.orderservice.util.specification.OrderSpecifications;
 import java.time.LocalDate;
@@ -31,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class OrederServiceImpl implements OrederService {
+public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final ItemRepository itemRepository;
@@ -106,13 +105,12 @@ public class OrederServiceImpl implements OrederService {
     public Page<OrderResponseDto> getOrdersFromDate(
 
         UUID userId,
-        List<OrderStatus> statuses,
         LocalDate createDateFrom,
         LocalDate createDateTo,
         Pageable pageable) {
 
         Specification<Order> spec = OrderSpecifications.withFilters(
-            userId, statuses, createDateFrom, createDateTo);
+            userId, createDateFrom, createDateTo);
 
         Page<Order> orderPage = orderRepository.findAll(spec, pageable);
 
