@@ -5,6 +5,7 @@ import static com.example.orderservice.util.ExceptionMessage.ORDER_NOT_FOUND_BY_
 
 import com.example.orderservice.dto.OrderResponseDto;
 import com.example.orderservice.dto.OrderStatusDto;
+import com.example.orderservice.dto.UserInfoDto;
 import com.example.orderservice.entity.Item;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;

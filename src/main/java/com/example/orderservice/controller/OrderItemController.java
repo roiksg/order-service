@@ -1,7 +1,9 @@
 package com.example.orderservice.controller;
 
 import com.example.orderservice.dto.OrderResponseDto;
+import com.example.orderservice.dto.RequestDto;
 import com.example.orderservice.service.OrderItemService;
+import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,14 +22,15 @@ public class OrderItemController {
 
     @PostMapping("/change-order-item")
     @ResponseStatus(HttpStatus.OK)
-    public OrderResponseDto changeOrderItem(@RequestBody Long orderItemId, @RequestBody int quantity, @RequestBody UUID userId) {
-        return orderItemService.changeOrderItem(orderItemId, quantity, userId);
+    public OrderResponseDto changeOrderItem(@RequestBody @Valid RequestDto requestDto) {
+        return orderItemService.changeOrderItem(requestDto.getOrderItemId(),
+            requestDto.getQuantity(), requestDto.getUserId());
     }
 
     @PostMapping("/remove-order-item")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeOrderItem(@RequestBody Long orderItemId) {
-        orderItemService.removeOrderItem(orderItemId);
+    public void removeOrderItem(@RequestBody @Valid RequestDto requestDto) {
+        orderItemService.removeOrderItem(requestDto.getOrderItemId());
     }
 
 }

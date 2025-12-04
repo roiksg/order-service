@@ -105,13 +105,6 @@ databaseChangeLog:
                   remarks: "Мягкое удаление"
                   constraints:
                     nullable: false
-        - addForeignKeyConstraint:
-            baseTableName: orders
-            baseColumnNames: user_id
-            constraintName: fk_orders_user_id
-            referencedTableName: users
-            referencedColumnNames: id
-            onDelete: RESTRICT
         - createIndex:
             tableName: orders
             indexName: idx_orders_user_id
@@ -195,10 +188,15 @@ databaseChangeLog:
             referencedTableName: items
             referencedColumnNames: id
             onDelete: RESTRICT
-        - addUniqueConstraint:
+        - createIndex:
             tableName: order_items
-            columnNames: order_id,item_id
-            constraintName: uq_order_items_order_item
+            indexName: uq_order_items_order_item
+            unique: true
+            columns:
+              - column:
+                  name: order_id
+              - column:
+                  name: item_id
         - createIndex:
             tableName: order_items
             indexName: idx_order_items_order_id
@@ -206,9 +204,12 @@ databaseChangeLog:
               - column:
                   name: order_id
       rollback:
-        - dropUniqueConstraint:
+        - dropIndex:
             tableName: order_items
-            constraintName: uq_order_items_order_item
+            indexName: uq_order_items_order_item
+        - dropIndex:
+            tableName: order_items
+            indexName: idx_order_items_order_id
         - dropForeignKeyConstraint:
             baseTableName: order_items
             constraintName: fk_order_items_item

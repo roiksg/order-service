@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
 
-    Page<Order> findall(Specification<Order> spec, Pageable pageable);
+    Page<Order> findAll(Specification<Order> spec, Pageable pageable);
 
 
     @Query(value = "SELECT * FROM orders WHERE user_id = :userId", nativeQuery = true)

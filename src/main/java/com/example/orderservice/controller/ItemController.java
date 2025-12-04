@@ -1,6 +1,7 @@
 package com.example.orderservice.controller;
 
 import com.example.orderservice.dto.ItemResponseDto;
+import com.example.orderservice.dto.RequestDto;
 import com.example.orderservice.service.ItemService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -27,14 +28,14 @@ public class ItemController {
 
     @PostMapping("/remove-item")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeItem (@RequestBody Long id) {
-        itemService.removeItem(id);
+    public void removeItem (@RequestBody @Valid RequestDto requestDto) {
+        itemService.removeItem(requestDto.getItemId());
     }
 
     @PostMapping("/get-item")
     @ResponseStatus(HttpStatus.OK)
-    public ItemResponseDto getItem (@RequestBody Long id) {
-        return itemService.getItem(id);
+    public ItemResponseDto getItem (@RequestBody @Valid RequestDto requestDto) {
+        return itemService.getItem(requestDto.getItemId());
     }
 
     @GetMapping("/get-all-items")

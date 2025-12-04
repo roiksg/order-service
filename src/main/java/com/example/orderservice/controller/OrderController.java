@@ -2,11 +2,10 @@ package com.example.orderservice.controller;
 
 import com.example.orderservice.dto.OrderResponseDto;
 import com.example.orderservice.dto.OrderStatusDto;
+import com.example.orderservice.dto.RequestDto;
 import com.example.orderservice.service.OrderService;
 import jakarta.validation.Valid;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,8 +26,8 @@ public class OrderController {
 
     @PostMapping("/create-order")
     @ResponseStatus(HttpStatus.CREATED)
-    public void createOrder(@RequestBody UUID userId) {
-        orderService.createOrder(userId);
+    public void createOrder(@RequestBody @Valid RequestDto requestDto) {
+        orderService.createOrder(requestDto.getUserId());
     }
 
     @PostMapping("/remove-order")
@@ -39,38 +38,35 @@ public class OrderController {
 
     @PostMapping("/change-order-status")
     @ResponseStatus(HttpStatus.OK)
-    public OrderResponseDto changeOrderStatus(@RequestBody Long orderId, @RequestBody @Valid OrderStatusDto status, @RequestBody UUID userId) {
-        return orderService.changeOrderStatus(orderId, status, userId);
+    public OrderResponseDto changeOrderStatus(@RequestBody @Valid RequestDto requestDto, @RequestBody @Valid OrderStatusDto status) {
+        return orderService.changeOrderStatus(requestDto.getOrderId(), status, requestDto.getUserId());
     }
 
     @PostMapping("/add-order-item")
     @ResponseStatus(HttpStatus.OK)
-    public OrderResponseDto addOrderItem (@RequestBody Long orderId, @RequestBody Long itemId, @RequestBody Integer quantity, @RequestBody UUID userId) {
-        return orderService.addOrderItem(orderId, itemId, quantity, userId);
+    public OrderResponseDto addOrderItem (@RequestBody @Valid RequestDto requestDto) {
+        return orderService.addOrderItem(requestDto.getOrderId(), requestDto.getItemId(),
+            requestDto.getQuantity(), requestDto.getUserId());
     }
 
     @PostMapping("/get-order")
     @ResponseStatus(HttpStatus.OK)
-    public OrderResponseDto getOrder(@RequestBody Long orderId, @RequestBody UUID userId) {
-        return orderService.getOrder(orderId, userId);
+    public OrderResponseDto getOrder(@RequestBody @Valid RequestDto requestDto) {
+        return orderService.getOrder(requestDto.getOrderId(), requestDto.getUserId());
     }
 
     @PostMapping("/get-list-order")
     @ResponseStatus(HttpStatus.OK)
-    public List<OrderResponseDto> getListOrder(@RequestBody UUID userId) {
-        return orderService.getListOrder(userId);
+    public List<OrderResponseDto> getListOrder(@RequestBody @Valid RequestDto requestDto) {
+        return orderService.getListOrder(requestDto.getUserId());
     }
 
     @PostMapping("/get-orders-from-date")
     @ResponseStatus(HttpStatus.OK)
     public Page<OrderResponseDto> getOrdersFromDate(
-        @RequestBody UUID userId,
-        @RequestBody LocalDate createDateFrom,
-        @RequestBody LocalDate createDateTo,
+        @RequestBody @Valid RequestDto requestDto,
         @PageableDefault(size = 20, sort = "createDate") Pageable pageable) {
 
-        return orderService.getOrdersFromDate(userId, createDateFrom, createDateTo, pageable);
-
+        return orderService.getOrdersFromDate(requestDto.getUserId(), requestDto.getCreateDateFrom(), requestDto.getCreateDateTo(), pageable);
     }
-
 }

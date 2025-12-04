@@ -2,6 +2,7 @@ package com.example.orderservice.service;
 
 import com.example.orderservice.dto.OrderResponseDto;
 import com.example.orderservice.dto.OrderStatusDto;
+import com.example.orderservice.dto.UserInfoDto;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
