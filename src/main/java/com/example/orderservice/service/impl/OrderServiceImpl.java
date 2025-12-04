@@ -4,11 +4,10 @@ import static com.example.orderservice.util.ExceptionMessage.ITEM_NOT_FOUND_BY_I
 import static com.example.orderservice.util.ExceptionMessage.ORDER_NOT_FOUND_BY_ID;
 
 import com.example.orderservice.dto.OrderResponseDto;
-import com.example.orderservice.dto.OrderStatusDto;
-import com.example.orderservice.dto.UserInfoDto;
 import com.example.orderservice.entity.Item;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
+import com.example.orderservice.entity.enums.OrderStatus;
 import com.example.orderservice.exeption.NotFoundException;
 import com.example.orderservice.mapper.OrderMapper;
 import com.example.orderservice.repositiry.ItemRepository;
@@ -59,10 +58,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional
     @Override
-    public OrderResponseDto changeOrderStatus(Long id, OrderStatusDto status, UUID userId) {
+    public OrderResponseDto changeOrderStatus(Long id, OrderStatus status, UUID userId) {
 
         Order order = orderRepository.findById(id).orElseThrow(() -> new NotFoundException(ORDER_NOT_FOUND_BY_ID.getDescription()));
-        order.setStatus(status.getStatus());
+        order.setStatus(status);
         orderRepository.save(order);
 
         return util.getDto(userId, order);
@@ -91,7 +90,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderResponseDto getOrder(Long orderId, UUID userId) {
 
-        Order order = orderRepository.findById(orderId).orElse(null);
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new NotFoundException(ORDER_NOT_FOUND_BY_ID.getDescription()));
 
         return util.getDto(userId, order);
     }

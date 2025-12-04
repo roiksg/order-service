@@ -1,6 +1,9 @@
 package com.example.orderservice.dto;
 
+import com.example.orderservice.entity.enums.OrderStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import java.time.LocalDate;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -25,6 +28,6 @@ public class RequestDto {
     private LocalDate createDateFrom;
     @JsonFormat(pattern = "dd.MM.yyyy")
     private LocalDate createDateTo;
-
-
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
 }
