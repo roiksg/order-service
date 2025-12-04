@@ -1,8 +1,7 @@
 package com.example.orderservice.service;
 
 import com.example.orderservice.dto.OrderResponseDto;
-import com.example.orderservice.dto.OrderStatusDto;
-import com.example.orderservice.dto.UserInfoDto;
+import com.example.orderservice.entity.enums.OrderStatus;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -13,7 +12,7 @@ public interface OrderService {
 
     void createOrder(UUID userId);
     void removeOrder(Long id);
-    OrderResponseDto changeOrderStatus(Long id, OrderStatusDto status, UUID userId);
+    OrderResponseDto changeOrderStatus(Long id, OrderStatus status, UUID userId);
     OrderResponseDto addOrderItem (Long orderId, Long itemId, Integer quantity, UUID userId);
     OrderResponseDto getOrder(Long orderId, UUID userId);
     List<OrderResponseDto> getListOrder(UUID userId);

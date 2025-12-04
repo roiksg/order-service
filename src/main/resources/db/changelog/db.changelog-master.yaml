@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: ${CHANGELOG_BASE}/v1.0/01-ddl-table-create.yaml
+  - include:
+      file: ${CHANGELOG_BASE}/data.sql

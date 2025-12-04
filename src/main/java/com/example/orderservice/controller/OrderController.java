@@ -1,7 +1,6 @@
 package com.example.orderservice.controller;
 
 import com.example.orderservice.dto.OrderResponseDto;
-import com.example.orderservice.dto.OrderStatusDto;
 import com.example.orderservice.dto.RequestDto;
 import com.example.orderservice.service.OrderService;
 import jakarta.validation.Valid;
@@ -38,8 +37,8 @@ public class OrderController {
 
     @PostMapping("/change-order-status")
     @ResponseStatus(HttpStatus.OK)
-    public OrderResponseDto changeOrderStatus(@RequestBody @Valid RequestDto requestDto, @RequestBody @Valid OrderStatusDto status) {
-        return orderService.changeOrderStatus(requestDto.getOrderId(), status, requestDto.getUserId());
+    public OrderResponseDto changeOrderStatus(@RequestBody @Valid RequestDto requestDto) {
+        return orderService.changeOrderStatus(requestDto.getOrderId(), requestDto.getStatus(), requestDto.getUserId());
     }
 
     @PostMapping("/add-order-item")

@@ -4,7 +4,6 @@ import com.example.orderservice.dto.OrderResponseDto;
 import com.example.orderservice.dto.RequestDto;
 import com.example.orderservice.service.OrderItemService;
 import jakarta.validation.Valid;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,5 +31,4 @@ public class OrderItemController {
     public void removeOrderItem(@RequestBody @Valid RequestDto requestDto) {
         orderItemService.removeOrderItem(requestDto.getOrderItemId());
     }
-
 }

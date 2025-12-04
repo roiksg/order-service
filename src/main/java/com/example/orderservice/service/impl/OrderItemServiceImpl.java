@@ -11,7 +11,6 @@ import com.example.orderservice.repositiry.OrderRepository;
 import com.example.orderservice.service.OrderItemService;
 import com.example.orderservice.util.Util;
 import jakarta.transaction.Transactional;
-import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,12 +42,11 @@ public class OrderItemServiceImpl implements OrderItemService {
     public void removeOrderItem(Long id) {
         OrderItem orderItem = orderItemRepository.findById(id).orElseThrow(() -> new NotFoundException(ORDER_ITEM_NOT_FOUND_BY_ID.getDescription()));
         Order order = orderItem.getOrder();
-        List<OrderItem> list = order.getItems();
-        list.remove(orderItem);
-        order.setItems(list);
+        order.getItems().remove(orderItem);
+        orderItem.setOrder(null);
         order = util.changeTotalPrice(order);
-        orderItemRepository.delete(orderItem);
         orderRepository.save(order);
+        orderItemRepository.delete(orderItem);
     }
 
 }
